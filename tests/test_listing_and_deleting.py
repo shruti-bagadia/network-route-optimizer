@@ -115,11 +115,27 @@ def test_delete_edge_twice_returns_404(client, triangle):
     assert response.json() == {"error": f"Edge {triangle['B->C']} not found"}
 
 
-def test_delete_edge_with_non_integer_id_returns_400(client):
-    response = client.delete("/edges/abc")
+INVALID_IDS = [
+    pytest.param("abc", id="not an integer"),
+    pytest.param("0", id="zero"),
+    pytest.param("-1", id="negative"),
+    pytest.param(str(2**63), id="beyond 64-bit range"),
+    pytest.param(str(2**70), id="far beyond 64-bit range"),
+]
+
+
+@pytest.mark.parametrize("edge_id", INVALID_IDS)
+def test_delete_edge_with_invalid_id_returns_400(client, edge_id):
+    response = client.delete(f"/edges/{edge_id}")
 
     assert response.status_code == 400
     assert response.json()["error"].startswith("edge_id:")
+
+
+def test_delete_edge_with_largest_valid_id_returns_404(client):
+    response = client.delete(f"/edges/{2**63 - 1}")
+
+    assert response.status_code == 404
 
 
 def test_deleted_edge_can_be_recreated_with_new_id(client, triangle):
@@ -211,11 +227,18 @@ def test_delete_node_twice_returns_404(client, triangle):
     assert response.json() == {"error": f"Node {triangle['B']} not found"}
 
 
-def test_delete_node_with_non_integer_id_returns_400(client):
-    response = client.delete("/nodes/abc")
+@pytest.mark.parametrize("node_id", INVALID_IDS)
+def test_delete_node_with_invalid_id_returns_400(client, node_id):
+    response = client.delete(f"/nodes/{node_id}")
 
     assert response.status_code == 400
     assert response.json()["error"].startswith("node_id:")
+
+
+def test_delete_node_with_largest_valid_id_returns_404(client):
+    response = client.delete(f"/nodes/{2**63 - 1}")
+
+    assert response.status_code == 404
 
 
 def test_deleted_name_can_be_recreated_with_new_id(client, triangle, db_session):

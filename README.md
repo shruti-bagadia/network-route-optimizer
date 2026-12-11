@@ -25,7 +25,7 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000/docs for interactive API docs.
 
-Data is stored in `network.db` (SQLite) in the project root and survives
+Data is stored in `network.db` (SQLite) in the directory you start the server from, and survives
 restarts. Set `DATABASE_URL` to use a different database.
 
 ## Endpoints
@@ -43,6 +43,8 @@ restarts. Set `DATABASE_URL` to use a different database.
 
 History filters (all optional): `source`, `destination`, `date_from`, `date_to`
 (ISO 8601, inclusive, UTC if no zone is given) and `limit` (default 100, max 1000).
+A date without a time covers the whole day: `date_to=2026-02-20` includes everything up to
+the end of 20 February.
 
 ## Example
 
@@ -71,7 +73,7 @@ Every error has the same body: `{"error": "<message>"}`.
 
 | Status | When |
 |---|---|
-| 400 | Invalid input: missing or blank fields, `latency <= 0`, unknown node, duplicate node or edge, source equal to destination, bad history filters |
+| 400 | Invalid input: missing or blank fields, `latency` not in (0, 1e9], unknown node, duplicate node or edge, source equal to destination, bad history filters, `DELETE` ID that is not a positive 64-bit integer |
 | 404 | No path between the two nodes; unknown or already-deleted ID on `DELETE` |
 
 ## Behaviour notes

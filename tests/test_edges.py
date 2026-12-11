@@ -56,6 +56,8 @@ VALID_EDGE = {"source": "ServerA", "destination": "ServerB", "latency": 12.5}
         pytest.param({"latency": None}, "latency", id="null latency"),
         pytest.param({"latency": "12.5"}, "latency", id="string latency"),
         pytest.param({"latency": True}, "latency", id="boolean latency"),
+        pytest.param({"latency": 1e9 + 1}, "latency", id="latency above maximum"),
+        pytest.param({"latency": 1.7e308}, "latency", id="latency near float limit"),
     ],
 )
 def test_invalid_field_returns_400(client, nodes, override, field):

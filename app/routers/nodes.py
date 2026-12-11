@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.db import get_session
-from app.schemas import EdgeOut, NodeCreate, NodeDeletion, NodeOut
+from app.schemas import EdgeOut, NodeCreate, NodeDeletion, NodeId, NodeOut
 from app.services import nodes as node_service
 
 router = APIRouter(prefix="/nodes", tags=["nodes"])
@@ -21,7 +21,7 @@ def create_node(payload: NodeCreate, session: Session = Depends(get_session)):
 
 
 @router.delete("/{node_id}", response_model=NodeDeletion)
-def delete_node(node_id: int, session: Session = Depends(get_session)):
+def delete_node(node_id: NodeId, session: Session = Depends(get_session)):
     node, edges = node_service.delete_node(session, node_id)
     return NodeDeletion(
         deleted_node=NodeOut.model_validate(node),

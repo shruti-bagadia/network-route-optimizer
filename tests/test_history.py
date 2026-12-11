@@ -179,6 +179,46 @@ def test_invalid_date_returns_400(client, field, value):
     assert response.json()["error"].startswith(f"{field}:")
 
 
+@pytest.mark.parametrize("field", ["date_from", "date_to"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param("9999-12-31T23:00:00-05:00", id="after the latest date in UTC"),
+        pytest.param("0001-01-01T00:00:00+05:00", id="before the earliest date in UTC"),
+    ],
+)
+def test_date_out_of_range_after_utc_conversion_returns_400(client, field, value):
+    response = client.get("/routes/history", params={field: value})
+
+    assert response.status_code == 400
+    assert response.json() == {"error": f"{field}: Date is out of range"}
+
+
+@pytest.mark.parametrize(
+    ("params", "expected"),
+    [
+        pytest.param({"date_to": "2026-02-20"}, ["b_to_c", "a_to_c", "a_to_b"], id="date_to"),
+        pytest.param({"date_to": "2026-02-19"}, [], id="date_to the day before"),
+        pytest.param({"date_from": "2026-02-20"}, ["b_to_c", "a_to_c", "a_to_b"], id="date_from"),
+        pytest.param({"date_from": "2026-02-21"}, [], id="date_from the day after"),
+        pytest.param(
+            {"date_from": "2026-02-20", "date_to": "2026-02-20"},
+            ["b_to_c", "a_to_c", "a_to_b"],
+            id="same day for both bounds",
+        ),
+    ],
+)
+def test_date_only_bounds_cover_the_whole_day(client, mixed_history, params, expected):
+    assert history_ids(client, **params) == expect(mixed_history, *expected)
+
+
+def test_date_only_date_to_includes_last_second_of_the_day(client, db_session):
+    last_second = record(db_session, "2026-02-20T23:59:59")
+    record(db_session, "2026-02-21T00:00:00")
+
+    assert history_ids(client, date_to="2026-02-20") == [last_second]
+
+
 def test_date_from_after_date_to_returns_400(client):
     params = {"date_from": "2026-02-21T00:00:00Z", "date_to": "2026-02-20T00:00:00Z"}
 

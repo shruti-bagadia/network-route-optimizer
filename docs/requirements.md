@@ -28,7 +28,7 @@ History filters (all optional): `source`, `destination`, `limit`, `date_from`, `
 
 ## 3. Functional rules
 - **FR-1** Node names must be non-empty and unique among active nodes. Spaces at the ends are trimmed, and names are case-sensitive ([D-009](decisions.md#d-009), [D-016](decisions.md#d-016)).
-- **FR-2** An edge must reference two existing, active, different nodes and have `latency > 0` ([D-010](decisions.md#d-010), [D-018](decisions.md#d-018)).
+- **FR-2** An edge must reference two existing, active, different nodes and have `0 < latency <= 1e9` ([D-010](decisions.md#d-010), [D-018](decisions.md#d-018)).
 - **FR-3** At most one active edge per ordered pair (source, destination). Edges are directed ([D-003](decisions.md#d-003)).
 - **FR-4** The shortest route minimises total latency, computed with Dijkstra ([D-004](decisions.md#d-004)). Source and destination must differ ([D-011](decisions.md#d-011)).
 - **FR-5** If no path exists, return 404 `{"error": "No path exists between X and Y"}`.
@@ -55,6 +55,9 @@ History filters (all optional): `source`, `destination`, `limit`, `date_from`, `
 | Edge exists only as A→B; route B→A requested | 404 (edges are directed) |
 | Delete a node that has edges | Node and edges are soft-deleted; edges listed in the response |
 | Delete an already-deleted node or edge | 404 |
+| `DELETE` with ID `0`, negative, or beyond 64-bit range | 400 |
+| History `date_to=2026-02-20` (date only) | Includes the whole of 20 February ([D-014](decisions.md#d-014)) |
+| History date that overflows when converted to UTC (`9999-12-31T23:00:00-05:00`) | 400 "Date is out of range" |
 | Re-create "ServerA" after deleting it | Allowed; new node with a new ID ([D-016](decisions.md#d-016)) |
 | History of a deleted node | Records are kept, because history stores names ([D-012](decisions.md#d-012)) |
 | Float sums such as `1.1 + 2.2 = 3.3000000000000003` | Rounded to `3.3` ([D-013](decisions.md#d-013)) |

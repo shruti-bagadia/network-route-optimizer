@@ -22,7 +22,7 @@ Each decision lists the options considered and a one-line reason.
 | [D-015](#d-015) | Soft delete (`is_deleted` + `deleted_at`) | Accepted |
 | [D-016](#d-016) | Names (and edges) can be re-created after deletion | Accepted |
 | [D-017](#d-017) | `DELETE /edges/{id}` returns the deleted edge | Accepted |
-| [D-018](#d-018) | Latency must be a JSON number (no string coercion) | Accepted |
+| [D-018](#d-018) | Latency must be a JSON number in (0, 1e9] (no string coercion) | Accepted |
 
 ---
 
@@ -113,6 +113,8 @@ Each decision lists the options considered and a one-line reason.
 **History query defaults** · Accepted
 - `limit`: default 100, max 1000 (400 if out of range)
 - `date_from` / `date_to`: ISO 8601 datetimes (e.g. `2026-02-20T14:32:00Z`), treated as UTC, both ends included
+- A date without a time covers the whole day: `date_from=2026-02-20` starts at 00:00:00 and `date_to=2026-02-20` ends at 23:59:59.999999
+- A date that falls outside the supported range once converted to UTC gets 400 "Date is out of range"
 - Order: newest first (`created_at DESC`)
 - Reason: keeps responses bounded, uses a standard date format, and shows recent queries first.
 
@@ -144,7 +146,8 @@ Each decision lists the options considered and a one-line reason.
 - Reason: consistent with `DELETE /nodes/{id}` ([D-008](#d-008)), which also reports what was removed.
 
 ### D-018
-**Latency must be a finite JSON number greater than 0** · Accepted
+**Latency must be a finite JSON number greater than 0 and at most 1e9** · Accepted
 - Options: strict (numbers only) · lax (also accept numeric strings such as `"12.5"`)
-- Behaviour: strings, booleans, `null` and infinity get 400. Integers such as `5` are accepted.
+- Behaviour: strings, booleans, `null`, infinity and values above `1e9` get 400. Integers such as `5` are accepted.
 - Reason: catches client mistakes early instead of silently converting them.
+- Upper bound: without it, two valid latencies near the float limit (e.g. `1.7e308`) add up to infinity. Dijkstra then never improves on the starting value of infinity, and an existing route is reported as "No path". With every latency at most `1e9`, no route total can overflow.
