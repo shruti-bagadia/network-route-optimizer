@@ -21,6 +21,8 @@ Each decision lists the options considered and a one-line reason.
 | [D-014](#d-014) | History filter defaults and ordering | Accepted |
 | [D-015](#d-015) | Soft delete (`is_deleted` + `deleted_at`) | Accepted |
 | [D-016](#d-016) | Names (and edges) can be re-created after deletion | Accepted |
+| [D-017](#d-017) | `DELETE /edges/{id}` returns the deleted edge | Accepted |
+| [D-018](#d-018) | Latency must be a JSON number (no string coercion) | Accepted |
 
 ---
 
@@ -134,3 +136,15 @@ Each decision lists the options considered and a one-line reason.
   - `UNIQUE(name) WHERE is_deleted = false`
   - `UNIQUE(source_id, destination_id) WHERE is_deleted = false`
 - Reason: deleting shouldn't permanently use up a name. A new ID keeps the old record's history separate from the new one.
+
+### D-017
+**`DELETE /edges/{id}` returns 200 with the deleted edge** · Accepted
+- Options: 200 with the deleted edge · 204 No Content
+- Behaviour: returns `{"id", "source", "destination", "latency"}` of the edge that was soft-deleted.
+- Reason: consistent with `DELETE /nodes/{id}` ([D-008](#d-008)), which also reports what was removed.
+
+### D-018
+**Latency must be a finite JSON number greater than 0** · Accepted
+- Options: strict (numbers only) · lax (also accept numeric strings such as `"12.5"`)
+- Behaviour: strings, booleans, `null` and infinity get 400. Integers such as `5` are accepted.
+- Reason: catches client mistakes early instead of silently converting them.

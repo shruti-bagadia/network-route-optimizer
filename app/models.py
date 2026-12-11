@@ -9,17 +9,30 @@ from app.db import Base
 
 
 def utc_now() -> datetime:
-    """Current UTC time as a naive datetime (SQLite does not store time zones)."""
-    return datetime.now(UTC).replace(tzinfo=None)
+    """Current UTC time as a naive datetime (SQLite does not store time zones).
+
+    Truncated to whole seconds so the stored value matches what the API displays,
+    which keeps inclusive date filters exact.
+    """
+    return datetime.now(UTC).replace(tzinfo=None, microsecond=0)
 
 
-class Node(Base):
+class SoftDeleteMixin:
+    """Rows are flagged as deleted instead of being removed (D-015)."""
+
+    is_deleted: Mapped[bool] = mapped_column(default=False)
+    deleted_at: Mapped[datetime | None] = mapped_column(default=None)
+
+    def soft_delete(self) -> None:
+        self.is_deleted = True
+        self.deleted_at = utc_now()
+
+
+class Node(SoftDeleteMixin, Base):
     __tablename__ = "nodes"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(255))
-    is_deleted: Mapped[bool] = mapped_column(default=False)
-    deleted_at: Mapped[datetime | None] = mapped_column(default=None)
 
 
 # Names are unique among active nodes only, so a deleted name can be reused (D-016).
@@ -32,7 +45,7 @@ Index(
 )
 
 
-class Edge(Base):
+class Edge(SoftDeleteMixin, Base):
     """A directed link from source to destination (D-003)."""
 
     __tablename__ = "edges"
@@ -41,8 +54,6 @@ class Edge(Base):
     source_id: Mapped[int] = mapped_column(ForeignKey("nodes.id"))
     destination_id: Mapped[int] = mapped_column(ForeignKey("nodes.id"))
     latency: Mapped[float]
-    is_deleted: Mapped[bool] = mapped_column(default=False)
-    deleted_at: Mapped[datetime | None] = mapped_column(default=None)
 
     source: Mapped[Node] = relationship(foreign_keys=[source_id], lazy="joined")
     destination: Mapped[Node] = relationship(foreign_keys=[destination_id], lazy="joined")

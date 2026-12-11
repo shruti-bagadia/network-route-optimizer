@@ -24,11 +24,11 @@ History filters (all optional): `source`, `destination`, `limit`, `date_from`, `
 | GET | `/nodes` | List active nodes |
 | GET | `/edges` | List active edges |
 | DELETE | `/nodes/{id}` | Soft-delete a node and its connected edges. Returns 200 listing the deactivated edges; 404 if unknown or already deleted ([D-008](decisions.md#d-008)) |
-| DELETE | `/edges/{id}` | Soft-delete an edge. 404 if unknown or already deleted |
+| DELETE | `/edges/{id}` | Soft-delete an edge. Returns 200 with the deleted edge; 404 if unknown or already deleted ([D-017](decisions.md#d-017)) |
 
 ## 3. Functional rules
 - **FR-1** Node names must be non-empty and unique among active nodes. Spaces at the ends are trimmed, and names are case-sensitive ([D-009](decisions.md#d-009), [D-016](decisions.md#d-016)).
-- **FR-2** An edge must reference two existing, active, different nodes and have `latency > 0` ([D-010](decisions.md#d-010)).
+- **FR-2** An edge must reference two existing, active, different nodes and have `latency > 0` ([D-010](decisions.md#d-010), [D-018](decisions.md#d-018)).
 - **FR-3** At most one active edge per ordered pair (source, destination). Edges are directed ([D-003](decisions.md#d-003)).
 - **FR-4** The shortest route minimises total latency, computed with Dijkstra ([D-004](decisions.md#d-004)). Source and destination must differ ([D-011](decisions.md#d-011)).
 - **FR-5** If no path exists, return 404 `{"error": "No path exists between X and Y"}`.
