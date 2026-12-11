@@ -1,0 +1,10 @@
+[project]
+name = "network-route-optimizer"
+version = "0.1.0"
+description = "REST API that finds the lowest-latency route between servers in a network."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"

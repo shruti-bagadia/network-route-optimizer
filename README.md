@@ -1,0 +1,22 @@
+# Network Route Optimizer
+
+REST API that models a network of servers as a directed graph and finds the
+lowest-latency route between two servers.
+
+- Requirements: [docs/requirements.md](docs/requirements.md)
+- Design decisions: [docs/decisions.md](docs/decisions.md)
+
+## Setup
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS / Linux
+pip install -r requirements-dev.txt
+```
+
+## Run tests
+
+```bash
+pytest
+```
