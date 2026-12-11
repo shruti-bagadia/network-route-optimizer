@@ -1,8 +1,9 @@
 """Database engine, session factory and declarative base."""
 
 from collections.abc import Iterator
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -32,3 +33,7 @@ def get_session(request: Request) -> Iterator[Session]:
     """FastAPI dependency: one session per request."""
     with request.app.state.session_factory() as session:
         yield session
+
+
+# Route handlers declare `session: SessionDep` to receive a request-scoped session.
+SessionDep = Annotated[Session, Depends(get_session)]
