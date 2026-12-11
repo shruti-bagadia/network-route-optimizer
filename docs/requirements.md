@@ -1,6 +1,6 @@
 # Requirements: Network Route Optimization API
 
-Source spec: [Python Exercise - Leegality.pdf](Python%20Exercise%20-%20Leegality.pdf)
+Source: assignment brief (not included)
 Design decisions: [decisions.md](decisions.md)
 
 ## 1. Purpose
