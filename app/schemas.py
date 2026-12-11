@@ -43,3 +43,13 @@ class EdgeOut(BaseModel):
             destination=edge.destination.name,
             latency=edge.latency,
         )
+
+
+class RouteRequest(BaseModel):
+    source: NodeName
+    destination: NodeName
+
+
+class RouteOut(BaseModel):
+    total_latency: float
+    path: list[str]

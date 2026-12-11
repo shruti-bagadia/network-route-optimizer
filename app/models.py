@@ -1,11 +1,16 @@
 """SQLAlchemy ORM models."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 
-from sqlalchemy import ForeignKey, Index, String, false
+from sqlalchemy import JSON, ForeignKey, Index, String, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+
+
+def utc_now() -> datetime:
+    """Current UTC time as a naive datetime (SQLite does not store time zones)."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class Node(Base):
@@ -52,3 +57,16 @@ Index(
     sqlite_where=Edge.is_deleted == false(),
     postgresql_where=Edge.is_deleted == false(),
 )
+
+
+class RouteQuery(Base):
+    """A successful shortest-route query (D-005). Stores names, not node IDs (D-012)."""
+
+    __tablename__ = "route_queries"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(255), index=True)
+    destination: Mapped[str] = mapped_column(String(255), index=True)
+    total_latency: Mapped[float]
+    path: Mapped[list[str]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now, index=True)

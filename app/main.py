@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from app import models  # noqa: F401  (registers tables on Base.metadata)
 from app.db import Base, make_engine, make_session_factory
 from app.errors import register_error_handlers
-from app.routers import edges, nodes
+from app.routers import edges, nodes, routes
 
 DEFAULT_DATABASE_URL = "sqlite:///./network.db"
 
@@ -32,6 +32,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     register_error_handlers(app)
     app.include_router(nodes.router)
     app.include_router(edges.router)
+    app.include_router(routes.router)
     return app
 
 
